@@ -1,5 +1,6 @@
 import { use, useEffect } from "react"
 import Prayer from "./components/Prayer"
+import { useState } from "react"
 
 
 
@@ -7,6 +8,8 @@ import Prayer from "./components/Prayer"
 function App() {
 
 const [ prayerTimes, setPrayerTimes ] = useState({})
+const [ dateTime, setDateTime ] = useState('')
+const [ city, setCity ] = useState('rabat')
 
 
   const cities= [
@@ -24,21 +27,22 @@ const [ prayerTimes, setPrayerTimes ] = useState({})
     {name:'الجديدة', value: 'el-jadida' } 
 
   ]
-
+   
 
     useEffect(() => {
       const fetchPrayerTimes = async ()=>{
         try{
-          const response = await fetch("https://api.aladhan.com/v1/timingsByCity/03-09-2024?city=Eg&country=Cairo")
+          const response = await fetch(`https://api.aladhan.com/v1/timingsByCity/01-02-2026?city=${city}&country=Morocco`)
           const data_Prayer = await response.json()
            setPrayerTimes(data_Prayer.data .timings)
+            setDateTime(data_Prayer.data .date.readable) 
 
-          console.log(data_Prayer.data .timings)
+          console.log(data_Prayer.data.date.gregorian.date)
          
         } catch(error){console.error(error)}
       }
       fetchPrayerTimes()
-    }, [])
+    }, [city])
 
  
 
@@ -51,7 +55,7 @@ const [ prayerTimes, setPrayerTimes ] = useState({})
           <div className="city">
             <h3>المدينة</h3>
 
-            <select name="" id="">
+            <select name="" id="" onChange={(e)=>setCity (e.target.value)}>
               {cities.map((city)=>(
                 <option key={city.value} value={city.value}>{city.name}</option>
               ))}
@@ -60,15 +64,15 @@ const [ prayerTimes, setPrayerTimes ] = useState({})
           </div>
           <div className="date">
             <h3>مواعيد الصلاة</h3>
-            <h4>2/1/2026</h4>
+            <h4>{dateTime}</h4>
 
           </div>
         </div>
-        <Prayer name='الفجر' time='6:57'/>
-        <Prayer name='الظهر' time='13:49'/>
-        <Prayer name='العصر' time='16:40'/>
-        <Prayer name='المغرب' time='19:06'/>
-        <Prayer name='العشاء' time='20:22'/>
+        <Prayer name='الفجر' time={prayerTimes.Fajr}/>
+        <Prayer name='الظهر' time={prayerTimes.Dhuhr}/>
+        <Prayer name='العصر' time={prayerTimes.Asr}/>
+        <Prayer name='المغرب' time={prayerTimes.Maghrib}/>
+        <Prayer name='العشاء' time={prayerTimes.Isha}/>
         
       </div>
      </section>
